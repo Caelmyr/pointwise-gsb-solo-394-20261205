@@ -1,21 +1,89 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meter Strip</title>
+  <title>Meter Strip · 复节奏峰值限制工作台</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <header class="masthead"><h1>Meter Strip</h1><p>Compose two cyclic click voices on a shared bar.</p></header>
+    <header class="masthead"><h1>Meter Strip</h1><p>把两条复节奏声部接进带峰值限制的排练设备：同一谱，两档可试听、可导出的混音。</p></header>
     <div class="desk">
       <section class="panel score" aria-labelledby="score-title">
-        <div class="score-top"><h2 id="score-title">Bar view</h2><p id="readout">Render a score to see its time grid.</p></div>
-        <canvas id="timeline" role="img" aria-label="Two pulse voices and their common beat positions"></canvas>
-        <audio id="audio" controls aria-label="Audition rendered click track"></audio>
-        <div class="buttons"><button type="button" data-monitor="mix">Both voices</button><button type="button" data-monitor="0">Voice A</button><button type="button" data-monitor="1">Voice B</button><button type="button" id="download">Download WAV</button></div>
+        <div class="score-top"><h2 id="score-title">Bar view · 一小节预览</h2><p id="readout">Render a score to see its time grid.</p></div>
+        <canvas id="timeline" role="img" aria-label="Two pulse voices, common beat positions, and B strike limit frames"></canvas>
+
+        <fieldset class="draft-picker" id="draft-picker" aria-label="选择采用的混音稿">
+          <legend>混音稿（两稿来自同一份谱与同一个上限）</legend>
+          <label class="draft-card" data-draft-card="uniform">
+            <input type="radio" name="draft" value="uniform">
+            <span class="draft-name">档一 · 统一比例</span>
+            <span class="draft-desc">A、B 同时乘同一个固定比例，原相对力度不变；取整段不越限的最大比例。</span>
+          </label>
+          <label class="draft-card" data-draft-card="sequential">
+            <input type="radio" name="draft" value="sequential" checked>
+            <span class="draft-name">档二 · A 参照，B 逐击限幅</span>
+            <span class="draft-desc">A 一个样本不动；按 B 实际开始帧依次处理，每击从头到完整声尾用同一比例，逐采样取最大可用值。</span>
+          </label>
+        </fieldset>
+
+        <div class="monitor-row">
+          <audio id="audio" controls aria-label="Audition rendered mix or stem"></audio>
+          <p id="monitor-label" class="monitor-label" aria-live="polite">尚未加载音频</p>
+        </div>
+        <div class="buttons audition" id="audition-buttons">
+          <button type="button" data-hear="uniform-mix" disabled>试听 · 档一合奏</button>
+          <button type="button" data-hear="sequential-mix" disabled>试听 · 档二合奏</button>
+          <button type="button" data-hear="adopted-a" disabled>试听 · 选中稿 A 声部</button>
+          <button type="button" data-hear="adopted-b" disabled>试听 · 选中稿 B 声部</button>
+        </div>
+        <div class="buttons downloads" id="download-buttons">
+          <button type="button" data-download="mix" disabled>下载采用稿混音 WAV · <span id="adopted-name">档二</span></button>
+          <button type="button" data-download="a" disabled>下载采用稿 A 分轨 WAV</button>
+          <button type="button" data-download="b" disabled>下载采用稿 B 分轨 WAV</button>
+        </div>
+
+        <section class="report" aria-labelledby="report-title">
+          <h3 id="report-title">B 逐击限制记录（档二，按 B 实际开始采样顺序）</h3>
+          <div id="seq-alert" class="alert" role="alert" hidden></div>
+          <div class="summary-grid" id="summary-grid">
+            <div class="summary-card" id="summary-uniform" data-summary="uniform">
+              <h4>档一 · 统一比例</h4>
+              <p id="sum-uniform-gain">尚未计算</p>
+              <p id="sum-uniform-pre" class="muted"></p>
+              <p id="sum-uniform-post" class="muted"></p>
+            </div>
+            <div class="summary-card" id="summary-sequential" data-summary="sequential">
+              <h4>档二 · 逐击限幅</h4>
+              <p id="sum-seq-ref">尚未计算</p>
+              <p id="sum-seq-final" class="muted"></p>
+              <p id="sum-seq-count" class="muted"></p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="breport">
+              <thead>
+                <tr>
+                  <th scope="col">B 击</th>
+                  <th scope="col">起点帧</th>
+                  <th scope="col">时刻</th>
+                  <th scope="col">力度</th>
+                  <th scope="col">采用音量（比例）</th>
+                  <th scope="col">限制帧</th>
+                  <th scope="col">限前实际峰</th>
+                  <th scope="col">限后实际峰</th>
+                </tr>
+              </thead>
+              <tbody id="breport-body">
+                <tr class="placeholder"><td colspan="8">Render 后这里列出每一次 B 起点、音量、限制帧，以及限前 / 限后的实际 PCM 峰。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="key">峰单位为 16 位 PCM 码值绝对值；限制在量化之前按浮点比例完成，不做 PCM 后硬削波。</p>
+        </section>
       </section>
+
       <section class="panel controls" aria-labelledby="edit-title">
         <h2 id="edit-title">Score settings</h2>
         <form id="settings">
@@ -23,13 +91,14 @@
             <label>Beats per bar<input id="beats" type="number" min="1" max="8" step="1" required></label>
             <label>Tempo (BPM)<input id="bpm" type="number" min="30" max="240" step="1" required></label>
             <label class="full">Sample rate<select id="rate"><option>8000</option><option>16000</option><option>44100</option><option>48000</option></select></label>
+            <label class="full">峰值上限（16-bit PCM 码值，正负对称）<input id="limit" type="number" min="1" max="32768" step="1" value="14300" required></label>
           </div>
-          <fieldset><legend>Voice A</legend><label>Strengths<input id="sequenceA" type="text" required></label><label>Phase (ticks)<input id="phaseA" type="number" step="1" required></label></fieldset>
-          <fieldset><legend>Voice B</legend><label>Strengths<input id="sequenceB" type="text" required></label><label>Phase (ticks)<input id="phaseB" type="number" step="1" required></label></fieldset>
-          <p class="key">0 rest · 1 normal · 2 accent · 480 ticks per beat</p>
-          <button id="render" type="submit">Render score</button>
+          <fieldset><legend>Voice A（伴奏参照）</legend><label>Strengths<input id="sequenceA" type="text" required></label><label>Phase (ticks)<input id="phaseA" type="number" step="1" required></label></fieldset>
+          <fieldset><legend>Voice B（逐击限制对象）</legend><label>Strengths<input id="sequenceB" type="text" required></label><label>Phase (ticks)<input id="phaseB" type="number" step="1" required></label></fieldset>
+          <p class="key">0 rest · 1 normal · 2 accent · 480 ticks per beat · 上限默认 14300</p>
+          <button id="render" type="submit">Render score · 计算两档混音</button>
         </form>
-        <div class="buttons store"><button type="button" id="save">Save score</button><button type="button" id="open">Open saved</button></div>
+        <div class="buttons store"><button type="button" id="save">Save score &amp; draft</button><button type="button" id="open">Open saved</button></div>
         <p id="status" role="status"></p>
       </section>
     </div>
