@@ -8,24 +8,36 @@
 </head>
 <body>
   <main>
-    <header class="masthead"><h1>Meter Strip</h1><p>Compose two cyclic click voices on a shared bar.</p></header>
+    <header class="masthead"><h1>Meter Strip</h1><p>Compose two cyclic click voices on a shared bar or on independent cycles.</p></header>
     <div class="desk">
       <section class="panel score" aria-labelledby="score-title">
-        <div class="score-top"><h2 id="score-title">Bar view</h2><p id="readout">Render a score to see its time grid.</p></div>
-        <canvas id="timeline" role="img" aria-label="Two pulse voices and their common beat positions"></canvas>
+        <div class="score-top"><h2 id="score-title">Score view</h2><p id="readout">Render a score to see its time grid.</p></div>
+        <canvas id="timeline" role="img" aria-label="Two pulse voices and their trigger positions"></canvas>
         <audio id="audio" controls aria-label="Audition rendered click track"></audio>
         <div class="buttons"><button type="button" data-monitor="mix">Both voices</button><button type="button" data-monitor="0">Voice A</button><button type="button" data-monitor="1">Voice B</button><button type="button" id="download">Download WAV</button></div>
+        <div class="buttons loops" id="loops" hidden><button type="button" data-loop="teacher">Teacher loop</button><button type="button" data-loop="short">Short loop</button></div>
+        <div id="loopinfo" aria-live="polite"></div>
+        <div id="triggerwrap" hidden>
+          <table id="triggers">
+            <thead><tr><th>#</th><th>Voice</th><th>Tick</th><th>Step</th><th>Strength</th><th>Sample</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </section>
       <section class="panel controls" aria-labelledby="edit-title">
         <h2 id="edit-title">Score settings</h2>
         <form id="settings">
+          <fieldset class="mode"><legend>Cycle mode</legend>
+            <label><input id="modeBar" type="radio" name="mode" value="bar"> Shared bar</label>
+            <label><input id="modeCycles" type="radio" name="mode" value="cycles"> Own cycles</label>
+          </fieldset>
           <div class="common">
-            <label>Beats per bar<input id="beats" type="number" min="1" max="8" step="1" required></label>
+            <label id="beatsField">Beats per bar<input id="beats" type="number" min="1" max="8" step="1"></label>
             <label>Tempo (BPM)<input id="bpm" type="number" min="30" max="240" step="1" required></label>
             <label class="full">Sample rate<select id="rate"><option>8000</option><option>16000</option><option>44100</option><option>48000</option></select></label>
           </div>
-          <fieldset><legend>Voice A</legend><label>Strengths<input id="sequenceA" type="text" required></label><label>Phase (ticks)<input id="phaseA" type="number" step="1" required></label></fieldset>
-          <fieldset><legend>Voice B</legend><label>Strengths<input id="sequenceB" type="text" required></label><label>Phase (ticks)<input id="phaseB" type="number" step="1" required></label></fieldset>
+          <fieldset><legend>Voice A</legend><label>Strengths<input id="sequenceA" type="text" required></label><label>Phase (ticks)<input id="phaseA" type="number" step="1" required></label><label class="cyclefield">Cycle (ticks)<input id="cycleA" type="number" min="1" max="3840" step="1"></label></fieldset>
+          <fieldset><legend>Voice B</legend><label>Strengths<input id="sequenceB" type="text" required></label><label>Phase (ticks)<input id="phaseB" type="number" step="1" required></label><label class="cyclefield">Cycle (ticks)<input id="cycleB" type="number" min="1" max="3840" step="1"></label></fieldset>
           <p class="key">0 rest · 1 normal · 2 accent · 480 ticks per beat</p>
           <button id="render" type="submit">Render score</button>
         </form>

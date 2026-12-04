@@ -142,14 +142,22 @@ test('score serializes and restores both editable phase values',()=>{
 });
 test('score restores the example on an empty device and rejects unknown versions',()=>{
   assert.deepEqual(decodeScore(null),example);
-  assert.throws(()=>decodeScore('{"version":2}'),/version/);
+  assert.throws(()=>decodeScore('{"version":3}'),/version/);
+});
+test('score migrates a version 1 shared-bar save and keeps its phases',()=>{
+  const raw=JSON.stringify({version:1,settings:{beats:4,bpm:123,rate:8000,sequenceA:'2 1 1',phaseA:639,sequenceB:'2 0 1 1 0',phaseB:0}});
+  const restored=decodeScore(raw);
+  assert.equal(restored.mode,'bar');
+  assert.equal(restored.phaseA,639);
+  assert.equal(restored.sequenceB,'2 0 1 1 0');
+  assert.ok(Number.isInteger(restored.cycleA)&&Number.isInteger(restored.cycleB));
 });
 test('score accepts one through eight whole beats',()=>{
   assert.equal(scoreOf({...example,beats:8}).span,3840);
   assert.throws(()=>scoreOf({...example,beats:0}),/whole beats/);
 });
 test('score confirms the rendered event and PCM length follow the same clock',()=>{
-  const result=renderScore(example);
+  const result=renderScore({...example,mode:'bar',bpm:123,sequenceA:'2 1 1',phaseA:639,sequenceB:'2 0 1 1 0',phaseB:0});
   assert.equal(result.events.length,6);
   assert.equal(result.length,15610);
   assert.equal(result.voices[1].length,result.mix.length);

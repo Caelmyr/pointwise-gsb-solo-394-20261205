@@ -6,3 +6,13 @@ h2{font-size:1.2rem;letter-spacing:-.025em}#readout,.key,#status{font-size:.82re
 button{font:650 .86rem system-ui;border:1px solid #ac9fa0;border-radius:5px;color:#403238;background:#f8f2eb;min-height:39px;padding:.52rem .67rem;cursor:pointer}button:hover:not(:disabled),button:focus-visible{border-color:#74465d}button:disabled{color:#777273;opacity:.55;cursor:default}button[aria-pressed=true],button[type=submit]{background:#452f41;color:#faf3ef;border-color:#452f41}button[type=submit]{width:100%;margin:.7rem 0}.store button{min-height:33px}
 .common,fieldset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.54rem;margin:.74rem 0}.common .full{grid-column:1/-1}label{display:grid;gap:.26rem;font-size:.76rem;color:#604f55}input,select{width:100%;font:inherit;font-size:.92rem;color:#2d252c;border:1px solid #bdb0b0;border-radius:4px;background:#fffdf9;padding:.38rem .47rem;min-height:35px}fieldset{border:0;padding:0}legend{font-size:.88rem;font-weight:680;color:#412f3a}#status{min-height:2rem;margin-top:.5rem}#status[data-error=true]{color:#962830}
 @media(max-width:730px){main{padding-top:1.65rem;width:calc(100% - 1.2rem)}.desk{grid-template-columns:1fr}.panel{padding:.9rem}canvas{height:200px}}
+[hidden]{display:none!important}
+.mode{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mode label{display:flex;flex-direction:row;align-items:center;gap:.4rem}.mode input{width:auto;min-height:0}
+.loops{margin-top:.55rem}
+#loopinfo{margin-top:.9rem;font-size:.8rem;color:var(--mild);display:grid;gap:.4rem}
+#loopinfo p{margin:0;padding-left:.6rem;border-left:2px solid var(--rule)}
+#triggerwrap{margin-top:.9rem;max-height:240px;overflow:auto;border:1px solid var(--rule);border-radius:6px}
+#triggers{width:100%;border-collapse:collapse;font-size:.76rem;color:#4a4048}
+#triggers th,#triggers td{padding:.22rem .5rem;text-align:right;border-bottom:1px solid #e4dcd6}
+#triggers th{position:sticky;top:0;background:var(--paper);font-weight:680}
+#triggers td:nth-child(2),#triggers th:nth-child(2){text-align:center}
