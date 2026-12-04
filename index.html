@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meter Strip</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="masthead"><h1>Meter Strip</h1><p>Compose two cyclic click voices on a shared bar.</p></header>
+    <div class="desk">
+      <section class="panel score" aria-labelledby="score-title">
+        <div class="score-top"><h2 id="score-title">Bar view</h2><p id="readout">Render a score to see its time grid.</p></div>
+        <canvas id="timeline" role="img" aria-label="Two pulse voices and their common beat positions"></canvas>
+        <audio id="audio" controls aria-label="Audition rendered click track"></audio>
+        <div class="buttons"><button type="button" data-monitor="mix">Both voices</button><button type="button" data-monitor="0">Voice A</button><button type="button" data-monitor="1">Voice B</button><button type="button" id="download">Download WAV</button></div>
+      </section>
+      <section class="panel controls" aria-labelledby="edit-title">
+        <h2 id="edit-title">Score settings</h2>
+        <form id="settings">
+          <div class="common">
+            <label>Beats per bar<input id="beats" type="number" min="1" max="8" step="1" required></label>
+            <label>Tempo (BPM)<input id="bpm" type="number" min="30" max="240" step="1" required></label>
+            <label class="full">Sample rate<select id="rate"><option>8000</option><option>16000</option><option>44100</option><option>48000</option></select></label>
+          </div>
+          <fieldset><legend>Voice A</legend><label>Strengths<input id="sequenceA" type="text" required></label><label>Phase (ticks)<input id="phaseA" type="number" step="1" required></label></fieldset>
+          <fieldset><legend>Voice B</legend><label>Strengths<input id="sequenceB" type="text" required></label><label>Phase (ticks)<input id="phaseB" type="number" step="1" required></label></fieldset>
+          <p class="key">0 rest · 1 normal · 2 accent · 480 ticks per beat</p>
+          <button id="render" type="submit">Render score</button>
+        </form>
+        <div class="buttons store"><button type="button" id="save">Save score</button><button type="button" id="open">Open saved</button></div>
+        <p id="status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="src/app.mjs"></script>
+</body>
+</html>
